@@ -15,12 +15,15 @@ from opentelemetry.instrumentation.openai import OpenAIInstrumentor
 from src.agents.agents import Agent
 from src.agents.feature_flags import init_feature_flags
 from traceloop.sdk import Traceloop
+from traceloop.sdk.instruments import Instruments
 
 logging.basicConfig(level=logging.INFO)
 
 load_dotenv()
 
 Traceloop.init(
+    # FastMCP propagates trace context natively with MCP 2.
+    block_instruments={Instruments.MCP},
     app_name=os.getenv("OTEL_SERVICE_NAME", "agent"),
 )
 

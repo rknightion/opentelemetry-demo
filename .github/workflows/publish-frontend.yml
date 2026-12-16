@@ -7,6 +7,9 @@ on:
       - '.env'
       - 'src/frontend/**'
       - 'src/chatbot/**'
+      - 'src/mcp/**'
+      - 'src/agent/**'
+      - 'src/shared/tools.py'
       - '.github/workflows/publish-frontend.yml'
   workflow_dispatch:
 
@@ -25,7 +28,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        component: [frontend, chatbot]
+        component: [frontend, chatbot, mcp, agent]
+    timeout-minutes: 25
     runs-on: ubuntu-24.04-arm
     env:
       TAG_SUFFIX: ${{ matrix.component }}

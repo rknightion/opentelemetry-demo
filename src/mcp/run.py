@@ -12,12 +12,15 @@ from dotenv import load_dotenv
 from opentelemetry.instrumentation.httpx import HTTPXClientInstrumentor
 from src.mcp_server.astronomy_shop_mcp_server import AstronomyShopMcp
 from traceloop.sdk import Traceloop
+from traceloop.sdk.instruments import Instruments
 
 logging.basicConfig(level=logging.INFO)
 
 load_dotenv()
 
 Traceloop.init(
+    # FastMCP propagates trace context natively with MCP 2.
+    block_instruments={Instruments.MCP},
     app_name=os.getenv("OTEL_SERVICE_NAME", "mcp"),
 )
 

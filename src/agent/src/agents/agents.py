@@ -54,6 +54,8 @@ class Agent:
                 self.mcp_server = await stack.enter_async_context(
                     MCPAdapter(self.mcp_server_url)
                 )
+                available = await self.mcp_server.list_tools()
+                logging.info("Discovered %d MCP tools", len(available))
             yield
 
     async def handle_prompt(self, request: ChatRequest):
