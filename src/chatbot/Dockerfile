@@ -1,7 +1,7 @@
 # Copyright The OpenTelemetry Authors
 # SPDX-License-Identifier: Apache-2.0
 
-FROM python:3.14-slim@sha256:cea0e6040540fb2b965b6e7fb5ffa00871e632eef63719f0ea54bca189ce14a6
+FROM python:3.15-slim@sha256:08a4c22c92b79ec821a7ad49768480039ee5b7accac3955228e75366e30abc8e
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1
@@ -18,6 +18,7 @@ RUN pip install --no-cache-dir --require-hashes -r requirements.txt
 COPY src/chatbot/src src
 COPY src/chatbot/run.py .
 
+ARG CHATBOT_PORT=7860
 EXPOSE ${CHATBOT_PORT}
 
 CMD ["python", "run.py"]

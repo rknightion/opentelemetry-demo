@@ -9,7 +9,26 @@ import uuid
 
 import gradio as gr
 import requests
+from opentelemetry.instrumentation.asgi import OpenTelemetryMiddleware
+from opentelemetry.util.http import sanitize_method
 from pydantic import BaseModel
+from starlette.middleware import Middleware
+
+def _span_details(scope):
+    method = sanitize_method(scope.get("method", ""))
+    return (method if method and method != "_OTHER" else "HTTP"), {}
+
+
+chatbot_requests_counter = None
+
+
+def init_metrics(meter):
+    global chatbot_requests_counter
+    chatbot_requests_counter = meter.create_counter(
+        "demo.chatbot.requests",
+        unit="{request}",
+        description="Number of chat messages sent from the chatbot UI to the agent",
+    )
 
 
 class ChatUiConfig(BaseModel):
@@ -26,6 +45,8 @@ class ChatAgentUI:
         self.config = chat_ui_config
 
     def chat_with_agent(self, message, history, request: gr.Request):
+        if chatbot_requests_counter is not None:
+            chatbot_requests_counter.add(1)
         try:
             # session_id = request.session_hash or self.config.sessionId
             payload = {
@@ -126,6 +147,15 @@ class ChatAgentUI:
             server_name=self.config.uiBaseUrl,
             server_port=self.config.uiPort,
             root_path=self.config.rootPath,
+            app_kwargs={
+                "middleware": [
+                    Middleware(
+                        OpenTelemetryMiddleware,
+                        default_span_details=_span_details,
+                        exclude_spans=["send", "receive"],
+                    )
+                ]
+            },
         )
 
 
